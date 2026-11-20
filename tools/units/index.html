@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>稀釋與單位換算 - 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部導覽列 (遵守共同規範) -->
+    <nav class="tool-top-nav">
+      <a href="../../index.html" class="back-link">&larr; 返回首頁</a>
+    </nav>
+
+    <!-- 工具標題與說明 (遵守共同規範) -->
+    <header class="tool-page-header">
+      <h1>稀釋與單位換算</h1>
+      <p class="tool-instruction">
+        上傳樣品分析數據 CSV 檔，自動依基質（水樣、土壤、食品）與稀釋條件換算為標準報告濃度（水樣報 µg/L，土壤與食品報 mg/kg）。
+      </p>
+    </header>
+
+    <!-- 警示/錯誤橫幅區 (標示列號與樣品編號) -->
+    <div id="warning-container" class="warning-container">
+      <div class="warning-header">
+        <span>⚠️</span>
+        <span id="warning-title">部分數據格式異常提示：</span>
+      </div>
+      <ul id="warning-list" class="warning-list"></ul>
+    </div>
+
+    <!-- 輸入操作面板 -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>數據來源</span>
+        <button id="btn-load-sample" class="btn btn-secondary" type="button">
+          📋 載入範例資料 (sample_results.csv)
+        </button>
+      </div>
+
+      <!-- 拖曳上傳區 -->
+      <div id="upload-zone" class="upload-zone">
+        <input type="file" id="file-input" class="file-input-hidden" accept=".csv,text/csv">
+        <div class="upload-icon">📂</div>
+        <div class="upload-title">點擊選擇 CSV 檔案，或直接拖曳檔案至此</div>
+        <div class="upload-hint">支援格式：.csv 檔案（UTF-8 編碼）</div>
+      </div>
+
+      <!-- CSV 內容編輯/檢視區 -->
+      <div class="csv-textarea-container">
+        <div class="csv-textarea-header">
+          <label for="csv-input" class="csv-textarea-label">或直接於下方檢視/貼上 CSV 原始數據：</label>
+          <span id="char-count" style="font-size: 0.8rem; color: var(--text-muted);"></span>
+        </div>
+        <textarea id="csv-input" class="csv-textarea" placeholder="樣品編號,樣品類型,元素,上機濃度,單位,稀釋倍數,定容體積 (mL),樣品重 (g)&#10;W-101,水樣,Pb,3.42,ug/L,1,,"></textarea>
+      </div>
+
+      <!-- 操作按鈕列 -->
+      <div class="action-toolbar">
+        <div class="button-group-left">
+          <button id="btn-calc" class="btn btn-primary" type="button">⚡ 開始換算</button>
+          <button id="btn-clear" class="btn btn-secondary" type="button">🧹 清空重填</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 計算結果面板 -->
+    <section id="result-panel" class="panel result-panel">
+      <div class="result-header-row">
+        <div class="result-stats">
+          <h2 style="font-size: 1.15rem; font-weight: 600; margin-right: 0.5rem;">換算結果</h2>
+          <span id="stat-total" class="stat-pill stat-pill-total">共 0 筆</span>
+          <span id="stat-success" class="stat-pill stat-pill-success">成功 0 筆</span>
+          <span id="stat-warn" class="stat-pill stat-pill-warn" style="display:none;">異常 0 筆</span>
+        </div>
+        <div class="button-group-right">
+          <button id="btn-export-csv" class="btn btn-success" type="button">📥 匯出換算結果 CSV</button>
+        </div>
+      </div>
+
+      <!-- 結果表格 -->
+      <div class="table-wrapper">
+        <table id="result-table" class="result-table">
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <p>我的實驗室工具箱 · 純前端運算 · 數據隨關即清</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

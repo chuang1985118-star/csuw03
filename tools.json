@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": "units",
+    "name": "稀釋與單位換算",
+    "description": "批次換算樣品上機濃度至報告濃度（水樣報 µg/L，土壤與食品報 mg/kg），支援單位正規化與 CSV 匯出。",
+    "path": "/tools/units/"
+  }
+]
