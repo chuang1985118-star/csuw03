@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICP-MS 檢量線計算機 - 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部導覽列 (遵守共同規範) -->
+    <nav class="tool-top-nav">
+      <a href="../../index.html" class="back-link">&larr; 返回首頁</a>
+    </nav>
+
+    <!-- 工具標題與說明 (遵守共同規範) -->
+    <header class="tool-page-header">
+      <h1>ICP-MS 檢量線計算機</h1>
+      <p class="tool-instruction">
+        輸入標準品濃度與訊號建立線性檢量線（OLS），即時繪製圖表並反推換算未知樣品濃度（考量稀釋倍數）。
+      </p>
+    </header>
+
+    <!-- 警示/錯誤橫幅區 (標示列號) -->
+    <div id="warning-container" class="warning-container">
+      <div class="warning-header">
+        <span>⚠️</span>
+        <span id="warning-title">輸入資料格式或品管警示：</span>
+      </div>
+      <ul id="warning-list" class="warning-list"></ul>
+    </div>
+
+    <!-- 快捷操作列 -->
+    <div class="panel" style="padding: 1rem 1.5rem; margin-bottom: 1.5rem;">
+      <div class="action-toolbar" style="margin-top: 0;">
+        <div class="button-group-left">
+          <button id="btn-calc" class="btn btn-primary" type="button">⚡ 開始計算與繪圖</button>
+          <button id="btn-load-test" class="btn btn-secondary" type="button">📋 載入測試資料 (5點標準品 + 樣品 A)</button>
+          <button id="btn-clear" class="btn btn-secondary" type="button">🧹 清空重填</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主要兩欄內容：左側輸入表單、右側圖表與指標 -->
+    <div class="grid-2col">
+      <!-- 左欄：動態輸入表格 -->
+      <div class="input-tables-col">
+        <!-- 1. 標準品檢量點 -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span>🎯</span>
+              <span>標準品檢量點 (Standards)</span>
+            </h2>
+            <button id="btn-add-std" class="btn btn-secondary btn-sm" type="button">➕ 新增標準品列</button>
+          </div>
+          <div class="input-table-wrapper">
+            <table class="dynamic-table">
+              <thead>
+                <tr>
+                  <th style="width: 48px;">列號</th>
+                  <th>濃度 (µg/L)</th>
+                  <th>訊號 (Intensity / CPS)</th>
+                  <th style="width: 48px; text-align: center;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="std-table-body">
+                <!-- 動態列 -->
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            💡 至少輸入 2 組有效濃度與訊號數值，建議 5～8 組。
+          </div>
+        </section>
+
+        <!-- 2. 未知樣品換算表 -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span>🧪</span>
+              <span>未知樣品換算 (Unknown Samples)</span>
+            </h2>
+            <button id="btn-add-sample" class="btn btn-secondary btn-sm" type="button">➕ 新增樣品列</button>
+          </div>
+          <div class="input-table-wrapper">
+            <table class="dynamic-table">
+              <thead>
+                <tr>
+                  <th style="width: 48px;">列號</th>
+                  <th>樣品名稱/編號</th>
+                  <th>訊號 (Intensity)</th>
+                  <th>稀釋倍數</th>
+                  <th style="width: 48px; text-align: center;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="sample-table-body">
+                <!-- 動態列 -->
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            💡 稀釋倍數預設為 1，換算公式：濃度 = (訊號 - b) ÷ a × 稀釋倍數。
+          </div>
+        </section>
+      </div>
+
+      <!-- 右欄：迴歸指標與 Canvas 檢量線 -->
+      <div class="chart-col">
+        <!-- 迴歸統計指標卡 -->
+        <div class="panel" style="margin-bottom: 1.5rem;">
+          <h2 class="panel-title" style="margin-bottom: 0.75rem;">
+            <span>📈</span>
+            <span>檢量線迴歸參數</span>
+          </h2>
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <div class="metric-label">斜率 (Slope, a)</div>
+              <div id="metric-slope" class="metric-value">-</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">截距 (Intercept, b)</div>
+              <div id="metric-intercept" class="metric-value">-</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">判定係數 (R²)</div>
+              <div id="metric-r2" class="metric-value">-</div>
+            </div>
+          </div>
+          <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">
+              方程式：<strong id="metric-formula" style="color: var(--primary-color);">-</strong>
+            </div>
+            <div id="qc-badge-container"></div>
+          </div>
+        </div>
+
+        <!-- 檢量線 Canvas 繪圖區 -->
+        <div class="panel">
+          <div class="panel-header" style="margin-bottom: 0.5rem;">
+            <h2 class="panel-title">
+              <span>🖼️</span>
+              <span>檢量線圖表 (Calibration Curve)</span>
+            </h2>
+          </div>
+          <div class="canvas-container">
+            <canvas id="calib-canvas" width="600" height="450"></canvas>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <span class="legend-dot-std"></span>
+              <span>標準品檢量點</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-line"></span>
+              <span>迴歸直線</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot-sample"></span>
+              <span>未知樣品標註點</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 未知樣品計算結果面板 -->
+    <section id="result-panel" class="panel result-table-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📋</span>
+          <span>未知樣品濃度計算結果</span>
+        </h2>
+        <button id="btn-export-csv" class="btn btn-success" type="button">📥 匯出計算結果 CSV</button>
+      </div>
+      <div class="table-wrapper">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>列號</th>
+              <th>樣品名稱/編號</th>
+              <th>訊號 (Intensity)</th>
+              <th>稀釋倍數</th>
+              <th>未稀釋濃度 (µg/L)</th>
+              <th>最終報告濃度 (µg/L)</th>
+              <th>檢量線範圍狀態</th>
+            </tr>
+          </thead>
+          <tbody id="result-table-body">
+            <!-- 動態渲染 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <p>我的實驗室工具箱 · 純前端運算 · 數據隨關即清</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

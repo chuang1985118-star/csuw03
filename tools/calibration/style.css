@@ -1,0 +1,321 @@
+/* ==========================================================================
+   「ICP-MS 檢量線計算機」專用樣式
+   規範：繼承全站原生 CSS，無外部套件，風格簡潔、易讀明亮
+   ========================================================================== */
+
+@import "../../style.css";
+
+/* 版面配置 */
+.grid-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.panel-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 警示橫幅 */
+.warning-container {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  display: none;
+}
+
+.warning-container.active {
+  display: block;
+}
+
+.warning-header {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #b78103;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.warning-list {
+  list-style: disc inside;
+  font-size: 0.875rem;
+  color: #795548;
+  margin: 0;
+  padding-left: 0.5rem;
+  line-height: 1.6;
+}
+
+/* 動態輸入表格 */
+.input-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.75rem;
+  background: #ffffff;
+}
+
+.dynamic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.dynamic-table th,
+.dynamic-table td {
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+}
+
+.dynamic-table th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dynamic-table td input {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: border-color 0.15s;
+}
+
+.dynamic-table td input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.btn-del-row {
+  background: none;
+  border: none;
+  color: #da1e28;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+
+.btn-del-row:hover {
+  background: #ffebeb;
+}
+
+.table-footer-btn {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 0.5rem;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.825rem;
+}
+
+/* 迴歸指標資訊卡 */
+.metrics-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.metrics-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.metric-item {
+  background: #ffffff;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #edf0f5;
+}
+
+.metric-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.metric-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  font-family: Consolas, monospace;
+}
+
+/* 品管 R² 警示標籤 */
+.qc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.825rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+
+.qc-pass {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.qc-fail {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+/* Canvas 繪圖區 */
+.canvas-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: inset 0 0 4px rgba(0,0,0,0.02);
+}
+
+.canvas-container canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  align-items: center;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-dot-std {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0f62fe;
+}
+
+.legend-line {
+  width: 16px;
+  height: 2px;
+  background: #0f62fe;
+}
+
+.legend-dot-sample {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff832b;
+}
+
+/* 結果表格面板 */
+.result-table-panel {
+  display: none;
+}
+
+.result-table-panel.active {
+  display: block;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.result-table th,
+.result-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.result-table th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.result-table td.col-conc {
+  font-weight: 600;
+  font-family: Consolas, monospace;
+}
+
+.range-warning-tag {
+  display: inline-block;
+  background: #fff3c4;
+  color: #8c6b00;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.775rem;
+  font-weight: 600;
+  margin-left: 0.4rem;
+}
+
+.range-error-tag {
+  display: inline-block;
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.775rem;
+  font-weight: 600;
+}
