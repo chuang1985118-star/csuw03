@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多批次結果彙整 - 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部導覽列 (遵守共同規範) -->
+    <nav class="tool-top-nav">
+      <a href="../../index.html" class="back-link">&larr; 返回首頁</a>
+    </nav>
+
+    <!-- 工具標題與說明 (遵守共同規範) -->
+    <header class="tool-page-header">
+      <h1>多批次結果彙整</h1>
+      <p class="tool-instruction">
+        批次匯入多週蔬菜農藥殘留檢測檔，自動對齊異質欄位與法規標準，即時產生超標警示清單與交叉彙整總表。
+      </p>
+    </header>
+
+    <!-- 警示/錯誤橫幅區 (標示列號) -->
+    <div id="warning-container" class="warning-container">
+      <div class="warning-header">
+        <span>⚠️</span>
+        <span id="warning-title">資料解析或格式警示：</span>
+      </div>
+      <ul id="warning-list" class="warning-list"></ul>
+    </div>
+
+    <!-- 檔案上傳與操作區 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📁</span>
+          <span>資料匯入與法規設定</span>
+        </h2>
+        <button id="btn-load-demo" class="btn btn-secondary" type="button">
+          📋 載入三週示範資料與法規檔 (DOC2)
+        </button>
+      </div>
+
+      <!-- 上傳雙欄：批次檔與標準檔 -->
+      <div class="upload-grid">
+        <!-- 左：多批次檢測檔 (多選) -->
+        <div id="box-batches" class="upload-box">
+          <input type="file" id="input-batches" class="file-input-hidden" multiple accept=".csv,text/csv">
+          <div class="upload-box-icon">📊</div>
+          <div class="upload-box-title">點擊或拖曳多個「批次檢測 CSV 檔」至此</div>
+          <div class="upload-box-hint">支援同時選取多週次檔案（如 batch_*.csv）</div>
+          <div id="batch-tags" class="loaded-files-tags"></div>
+        </div>
+
+        <!-- 右：法規容許量標準檔 -->
+        <div id="box-limits" class="upload-box">
+          <input type="file" id="input-limits" class="file-input-hidden" accept=".csv,text/csv">
+          <div class="upload-box-icon">⚖️</div>
+          <div class="upload-box-title">點擊或拖曳「法規容許量檔」至此</div>
+          <div class="upload-box-hint">pesticide_limits.csv（若未上傳則載入示範值）</div>
+          <div id="limits-tag" class="loaded-files-tags"></div>
+        </div>
+      </div>
+
+      <!-- 操作按鈕列 -->
+      <div class="action-toolbar" style="margin-top: 1rem;">
+        <div class="button-group-left">
+          <button id="btn-run-merge" class="btn btn-primary" type="button">⚡ 開始彙整分析</button>
+          <button id="btn-clear" class="btn btn-secondary" type="button">🧹 清空重填</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 超過容許量清單 (Exceedance List, 置頂高亮) -->
+    <section id="exceed-panel" class="panel exceed-panel">
+      <div class="exceed-header-row">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <h2 class="panel-title" style="margin-bottom: 0; color: var(--error-color);">
+            <span>🚨</span>
+            <span>超過容許量清單 (Exceedance List)</span>
+          </h2>
+          <span id="exceed-badge" class="exceed-badge">計算中...</span>
+        </div>
+        <div>
+          <button id="btn-export-exceed" class="btn btn-success btn-sm" type="button">📥 匯出超標清單 CSV</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>序號</th>
+              <th>來源批次/日期</th>
+              <th>樣品編號</th>
+              <th>基質</th>
+              <th>農藥名稱</th>
+              <th>檢測濃度 (mg/kg)</th>
+              <th>法規容許量 (mg/kg)</th>
+              <th>判定結果</th>
+            </tr>
+          </thead>
+          <tbody id="exceed-table-body">
+            <!-- 動態渲染 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. 彙整總表 (Master Table, 支援雙視圖切換) -->
+    <section id="master-panel" class="panel master-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📑</span>
+          <span>多批次檢驗彙整總表</span>
+        </h2>
+        <div class="button-group-right">
+          <button id="btn-export-long" class="btn btn-secondary btn-sm" type="button">📥 匯出明細長表 CSV</button>
+          <button id="btn-export-wide" class="btn btn-secondary btn-sm" type="button">📥 匯出交叉寬表 CSV</button>
+        </div>
+      </div>
+
+      <!-- 視圖切換分頁 -->
+      <div class="tab-nav">
+        <button id="tab-btn-long" class="tab-btn active" type="button">整合明細長表 (Long Table)</button>
+        <button id="tab-btn-wide" class="tab-btn" type="button">樣品交叉分析寬表 (Pivot Matrix)</button>
+      </div>
+
+      <!-- 視圖 1：明細長表 -->
+      <div id="pane-long" class="tab-pane active">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>序號</th>
+                <th>來源批次</th>
+                <th>樣品編號</th>
+                <th>基質</th>
+                <th>農藥名稱</th>
+                <th>訊號峰面積</th>
+                <th>內標峰面積</th>
+                <th>檢測濃度 (mg/kg)</th>
+                <th>容許量 (mg/kg)</th>
+                <th>判定結果</th>
+              </tr>
+            </thead>
+            <tbody id="long-table-body">
+              <!-- 動態渲染 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 視圖 2：樣品交叉分析寬表 -->
+      <div id="pane-wide" class="tab-pane">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead id="wide-table-head">
+              <!-- 動態表頭（樣品、基質 + 各農藥名稱） -->
+            </thead>
+            <tbody id="wide-table-body">
+              <!-- 動態表身 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <p>我的實驗室工具箱 · 純前端運算 · 數據隨關即清</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
