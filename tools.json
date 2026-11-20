@@ -3,18 +3,18 @@
     "id": "units",
     "name": "稀釋與單位換算",
     "description": "批次換算樣品上機濃度至報告濃度（水樣報 µg/L，土壤與食品報 mg/kg），支援單位正規化與 CSV 匯出。",
-    "path": "/tools/units/"
+    "path": "./tools/units/"
   },
   {
     "id": "calibration",
     "name": "ICP-MS 檢量線計算機",
     "description": "輸入標準品濃度與訊號建立線性檢量線（OLS），即時繪製圖表並反推換算未知樣品濃度（考量稀釋倍數）。",
-    "path": "/tools/calibration/"
+    "path": "./tools/calibration/"
   },
   {
     "id": "merge",
     "name": "多批次結果彙整",
     "description": "批次匯入多週農藥殘留檢測檔，自動對齊異質欄位與法規標準，即時產生超標警示清單與交叉彙整總表。",
-    "path": "/tools/merge/"
+    "path": "./tools/merge/"
   }
 ]

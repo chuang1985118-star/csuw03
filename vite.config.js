@@ -25,6 +25,7 @@ function getToolEntries() {
 }
 
 export default defineConfig({
+  base: './',
   build: {
     rollupOptions: {
       input: getToolEntries(),
