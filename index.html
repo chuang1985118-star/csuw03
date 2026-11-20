@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的實驗室工具箱</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部頁頭 -->
+    <header class="app-header">
+      <div class="header-icon">🧪</div>
+      <div class="header-content">
+        <h1>我的實驗室工具箱</h1>
+        <p class="subtitle">實驗室日常分析、數據整理與濃度換算小工具</p>
+      </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="main-content">
+      <section class="toolbox-section">
+        <div class="section-header">
+          <h2>工具清單</h2>
+          <span class="tool-count" id="tool-count">載入中...</span>
+        </div>
+
+        <!-- 卡片容器 -->
+        <div id="tools-container" class="tools-grid">
+          <!-- 卡片由 main.js 動態渲染 -->
+        </div>
+      </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <p>我的實驗室工具箱 · 純前端運算 · 數據隨關即清</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
