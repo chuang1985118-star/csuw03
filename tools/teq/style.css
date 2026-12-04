@@ -1,0 +1,540 @@
+/* ==========================================================================
+   「戴奧辛 TEQ 計算機」專用樣式
+   規範：手寫原生 CSS，無外部框架，風格簡潔、明亮、易讀
+   ========================================================================== */
+
+@import "../../style.css";
+
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.panel-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel-subhint {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.button-group-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* 參數設定區 */
+.tef-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tef-badge {
+  background: var(--primary-light);
+  color: var(--primary-color);
+  border: 1px solid #c6dcff;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.btn-xs {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.btn-sm {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 860px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.setting-card {
+  background: #f8fafc;
+  border: 1px solid #e5e9f0;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.setting-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.setting-hint {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #cdd5df;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--text-main);
+  background: #ffffff;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px rgba(15, 98, 254, 0.12);
+}
+
+.form-control-sm {
+  width: auto;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.range-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.range-field label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.range-sep {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.upload-mini-box {
+  border: 1.5px dashed #b8c8de;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  background: #ffffff;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-mini-box:hover,
+.upload-mini-box.dragover {
+  border-color: var(--primary-color);
+  background: var(--primary-light);
+}
+
+/* 輸入區佈局 */
+.input-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 820px) {
+  .input-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.upload-box {
+  border: 2px dashed #b8c8de;
+  border-radius: var(--radius-md);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: #fbfdff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+}
+
+.upload-box:hover,
+.upload-box.dragover {
+  border-color: var(--primary-color);
+  background: var(--primary-light);
+}
+
+.upload-box-icon {
+  font-size: 2rem;
+  line-height: 1;
+  margin-bottom: 0.45rem;
+}
+
+.upload-box-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.upload-box-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 0.3rem;
+  line-height: 1.45;
+}
+
+.file-input-hidden {
+  display: none;
+}
+
+.loaded-files-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.file-tag {
+  background: #eef2f6;
+  border: 1px solid #d0d7de;
+  color: var(--text-main);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.paste-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.paste-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.data-textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 165px;
+  padding: 0.75rem;
+  border: 1px solid #cdd5df;
+  border-radius: var(--radius-sm);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  resize: vertical;
+  color: var(--text-main);
+}
+
+.data-textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px rgba(15, 98, 254, 0.12);
+}
+
+.action-toolbar {
+  margin-top: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* 錯誤警示橫幅 */
+.warning-container {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-left: 4px solid var(--error-color);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  display: none;
+}
+
+.warning-container.active {
+  display: block;
+}
+
+.warning-header {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--error-color);
+  margin-bottom: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.warning-list {
+  list-style: disc inside;
+  font-size: 0.875rem;
+  color: #7f1d1d;
+  margin: 0;
+  padding-left: 0.4rem;
+  line-height: 1.65;
+}
+
+/* 摘要統計卡 */
+.summary-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .summary-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.stat-pill {
+  background: #f8fafc;
+  border: 1px solid #e5e9f0;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-pill.has-alert {
+  background: #fff8e1;
+  border-color: #fde68a;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  color: var(--text-main);
+}
+
+.stat-pill.has-alert .stat-value {
+  color: #b45309;
+}
+
+.qc-summary-note {
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.qc-summary-note.qc-ok {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.qc-summary-note.qc-warn {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+/* 圖表區塊 */
+.chart-mode-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  background: var(--primary-light);
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+}
+
+.canvas-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #eef1f5;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  padding: 0.5rem;
+}
+
+#teq-chart {
+  display: block;
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.chart-footnote {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* 表格區 */
+.detail-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.data-table th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: var(--text-secondary);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 1px 0 var(--border-color);
+}
+
+.data-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.summary-row-clickable {
+  cursor: pointer;
+}
+
+.data-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.data-table tbody tr.row-selected {
+  background: #edf5ff;
+}
+
+.data-table tbody tr.row-qc-alert {
+  background: #fff8e6;
+}
+
+.data-table tbody tr.row-qc-alert:hover {
+  background: #fef0c7;
+}
+
+.num-cell {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.status-tag {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.775rem;
+  font-weight: 600;
+}
+
+.status-pass {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-warn {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-fail {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-nd {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+/* 貢獻度小進度條 */
+.contrib-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.contrib-bar-bg {
+  width: 56px;
+  height: 7px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.contrib-bar-fill {
+  height: 100%;
+  background: var(--primary-color);
+  border-radius: 999px;
+}

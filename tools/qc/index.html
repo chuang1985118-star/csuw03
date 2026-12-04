@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QC 管制圖 - 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部導覽列 (遵守共同規範) -->
+    <nav class="tool-top-nav">
+      <a href="../../index.html" class="back-link">&larr; 返回首頁</a>
+    </nav>
+
+    <!-- 工具標題與說明 (遵守共同規範) -->
+    <header class="tool-page-header">
+      <h1>QC 管制圖</h1>
+      <p class="tool-instruction">
+        匯入或貼上實驗室品管（LCS）回收率時間序列數據，自動計算平均值與標準差管制界線，即時繪製 QC 管制圖並檢出越界與連續偏移趨勢異常。
+      </p>
+    </header>
+
+    <!-- 錯誤/警示橫幅區 (明確指出第 X 列錯誤) -->
+    <div id="warning-container" class="warning-container" role="alert">
+      <div class="warning-header">
+        <span>⚠️</span>
+        <span id="warning-title">資料解析或參數設定錯誤：</span>
+      </div>
+      <ul id="warning-list" class="warning-list"></ul>
+    </div>
+
+    <!-- 1. 管制界線設定區 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>⚙️</span>
+          <span>管制界線設定</span>
+        </h2>
+        <span id="limit-mode-badge" class="mode-badge">模式：自動統計界線（平均值 ± SD）</span>
+      </div>
+
+      <div class="mode-toggle-row">
+        <label class="radio-option">
+          <input type="radio" name="limit-mode" value="auto" checked>
+          <span><strong>自動統計界線</strong>（以數據平均值為中心線，±2 SD 為警戒線、±3 SD 為管制線）</span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="limit-mode" value="manual">
+          <span><strong>手動設定固定界線</strong>（自行填入中心線、警戒上下限與管制上下限）</span>
+        </label>
+      </div>
+
+      <!-- 手動界線輸入列 -->
+      <div id="manual-limits-box" class="manual-limits-box" hidden>
+        <div class="manual-grid">
+          <div class="manual-field">
+            <label for="manual-lcl">下管制線 (LCL %)</label>
+            <input id="manual-lcl" type="number" class="form-control" value="85" step="0.1">
+          </div>
+          <div class="manual-field">
+            <label for="manual-lwl">下警戒線 (LWL %)</label>
+            <input id="manual-lwl" type="number" class="form-control" value="90" step="0.1">
+          </div>
+          <div class="manual-field">
+            <label for="manual-cl">中心線 (CL %)</label>
+            <input id="manual-cl" type="number" class="form-control" value="100" step="0.1">
+          </div>
+          <div class="manual-field">
+            <label for="manual-uwl">上警戒線 (UWL %)</label>
+            <input id="manual-uwl" type="number" class="form-control" value="110" step="0.1">
+          </div>
+          <div class="manual-field">
+            <label for="manual-ucl">上管制線 (UCL %)</label>
+            <input id="manual-ucl" type="number" class="form-control" value="115" step="0.1">
+          </div>
+        </div>
+        <p class="manual-hint">必須滿足遞增順序：LCL &lt; LWL &lt; CL &lt; UWL &lt; UCL。</p>
+      </div>
+    </section>
+
+    <!-- 2. 品管數據輸入區 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📋</span>
+          <span>品管回收率數據輸入</span>
+        </h2>
+        <div class="button-group-right">
+          <button id="btn-load-demo" class="btn btn-secondary" type="button">
+            🧪 載入示範資料（40 天 Pb LCS）
+          </button>
+          <button id="btn-clear" class="btn btn-secondary" type="button">
+            🧹 清空重填
+          </button>
+        </div>
+      </div>
+
+      <div class="input-layout">
+        <!-- 上傳 CSV 區 -->
+        <div id="box-qc-upload" class="upload-box" tabindex="0" role="button" aria-label="點擊或拖曳品管回收率 CSV 檔至此">
+          <input type="file" id="input-qc-file" class="file-input-hidden" accept=".csv,text/csv">
+          <div class="upload-box-icon">📂</div>
+          <div class="upload-box-title">點擊或拖曳「品管數據 CSV 檔」至此</div>
+          <div class="upload-box-hint">支援標準欄位：Date, QC Sample, Element, Recovery (%)</div>
+          <div id="qc-file-tag" class="loaded-files-tags"></div>
+        </div>
+
+        <!-- 或直接貼上文字 -->
+        <div class="paste-box">
+          <label for="data-textarea" class="paste-label">
+            或直接貼上 CSV / Excel 複製的表格內容（含標題列）：
+          </label>
+          <textarea
+            id="data-textarea"
+            class="data-textarea"
+            rows="8"
+            spellcheck="false"
+            placeholder="Date,QC Sample,Element,Recovery (%)&#10;2026-08-01,LCS,Pb,99.7&#10;2026-08-02,LCS,Pb,100&#10;..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="action-toolbar">
+        <button id="btn-calculate" class="btn btn-primary" type="button">📈 繪製 QC 管制圖</button>
+      </div>
+    </section>
+
+    <!-- 3. 結果呈現區塊 -->
+    <div id="results-section" class="results-section" hidden>
+      <!-- 統計摘要與異常提醒卡 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>📌</span>
+            <span>品管統計摘要</span>
+          </h2>
+          <div class="group-picker">
+            <label for="group-select" class="filter-label">檢視組別：</label>
+            <select id="group-select" class="form-control form-control-sm"></select>
+          </div>
+        </div>
+
+        <div class="summary-stats-grid">
+          <div class="stat-pill">
+            <span class="stat-label">有效筆數</span>
+            <strong id="stat-count" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">平均值 / 中心線 (CL)</span>
+            <strong id="stat-cl" class="stat-value">—</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">標準差 (SD)</span>
+            <strong id="stat-sd" class="stat-value">—</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">警戒線 (LWL ～ UWL)</span>
+            <strong id="stat-wl" class="stat-value stat-value-sm">—</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">管制線 (LCL ～ UCL)</span>
+            <strong id="stat-cl-range" class="stat-value stat-value-sm">—</strong>
+          </div>
+          <div class="stat-pill" id="stat-alert-pill">
+            <span class="stat-label">異常 / 警戒筆數</span>
+            <strong id="stat-alerts" class="stat-value">0 / 0</strong>
+          </div>
+        </div>
+
+        <div id="qc-conclusion-banner" class="qc-conclusion-banner"></div>
+      </section>
+
+      <!-- QC 管制折線圖 (Canvas) -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>📈</span>
+            <span id="chart-title">QC 管制折線圖</span>
+          </h2>
+          <button id="btn-export-csv" class="btn btn-success btn-sm" type="button">
+            📥 匯出 QC 判定結果 CSV
+          </button>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="qc-chart" width="940" height="400"></canvas>
+        </div>
+        <p class="chart-footnote">
+          檢查規則：超出管制線（±3 SD / 上下管制線）、超出警戒線（±2 SD / 上下警戒線）、連續 2 點同側超過警戒線（2-2s）、連續 7 點位於中心線同側（7-x̄）。
+        </p>
+      </section>
+
+      <!-- 每日品管判定明細表 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>📑</span>
+            <span>每日品管判定明細表</span>
+          </h2>
+          <label class="checkbox-filter">
+            <input id="chk-only-issues" type="checkbox">
+            <span>只顯示異常與警戒項目</span>
+          </label>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>序號</th>
+                <th>日期</th>
+                <th>品管樣品</th>
+                <th>元素</th>
+                <th class="num-cell">回收率 (%)</th>
+                <th class="num-cell" id="th-deviation">偏離中心線 (Z-score)</th>
+                <th>判定狀態</th>
+                <th>觸發規則說明</th>
+              </tr>
+            </thead>
+            <tbody id="detail-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <p>我的實驗室工具箱 · 純前端運算 · 數據隨關即清</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

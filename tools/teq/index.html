@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>戴奧辛 TEQ 計算機 - 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部導覽列 (遵守共同規範) -->
+    <nav class="tool-top-nav">
+      <a href="../../index.html" class="back-link">&larr; 返回首頁</a>
+    </nav>
+
+    <!-- 工具標題與說明 (遵守共同規範) -->
+    <header class="tool-page-header">
+      <h1>戴奧辛 TEQ 計算機</h1>
+      <p class="tool-instruction">
+        匯入或貼上戴奧辛 17 種同源物檢測數據，自動套用 WHO TEF 計算各樣品總毒性當量（支援 ND 多模式比較與 13C 回收率品管警示）。
+      </p>
+    </header>
+
+    <!-- 錯誤/警示橫幅區 (明確指出第 X 列錯誤) -->
+    <div id="warning-container" class="warning-container" role="alert">
+      <div class="warning-header">
+        <span>⚠️</span>
+        <span id="warning-title">資料解析或輸入格式錯誤：</span>
+      </div>
+      <ul id="warning-list" class="warning-list"></ul>
+    </div>
+
+    <!-- 1. 參數設定與 TEF 對照表區 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>⚙️</span>
+          <span>計算參數與 TEF 對照表設定</span>
+        </h2>
+        <div class="tef-status-bar">
+          <span id="tef-source-badge" class="tef-badge">TEF：WHO 2005（預設 17 項）</span>
+          <button id="btn-reset-tef" class="btn btn-secondary btn-xs" type="button" hidden>恢復預設 WHO 2005</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- ND 模式切換 -->
+        <div class="setting-card">
+          <label class="setting-label" for="nd-mode-select">未檢出（ND）代入規則</label>
+          <select id="nd-mode-select" class="form-control">
+            <option value="compare">三模式並列比較（0 / 1/2 DL / 1 DL）</option>
+            <option value="mb" selected>中間值模式：ND = 1/2 DL (MB)</option>
+            <option value="lb">下限值模式：ND = 0 (LB)</option>
+            <option value="ub">上限值模式：ND = 1 DL (UB)</option>
+          </select>
+          <p class="setting-hint">選擇偵測極限（DL）的代入方式，或同時比較三種算法。</p>
+        </div>
+
+        <!-- 13C 回收率合格範圍 -->
+        <div class="setting-card">
+          <span class="setting-label">13C 回收率合格範圍（%）</span>
+          <div class="range-inputs">
+            <div class="range-field">
+              <label for="rec-min">下限</label>
+              <input id="rec-min" type="number" class="form-control" value="50" min="0" max="500" step="1">
+            </div>
+            <span class="range-sep">～</span>
+            <div class="range-field">
+              <label for="rec-max">上限</label>
+              <input id="rec-max" type="number" class="form-control" value="130" min="1" max="500" step="1">
+            </div>
+          </div>
+          <p class="setting-hint">超出範圍會標示異常警示，但仍照常計入總 TEQ。</p>
+        </div>
+
+        <!-- 自訂 TEF CSV 上傳 -->
+        <div class="setting-card">
+          <span class="setting-label">TEF（毒性當量因子）CSV</span>
+          <div id="box-tef-upload" class="upload-mini-box" tabindex="0" role="button" aria-label="上傳自訂 TEF CSV 檔">
+            <input type="file" id="input-tef-file" class="file-input-hidden" accept=".csv,text/csv">
+            <span>📄 點擊或拖曳上傳自訂 TEF CSV（選填）</span>
+          </div>
+          <p class="setting-hint">需包含 <code>Congener</code> 與 <code>TEF</code> 兩欄，未上傳則使用 WHO 2005。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 樣品數據輸入區 -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📋</span>
+          <span>樣品檢測數據輸入</span>
+        </h2>
+        <div class="button-group-right">
+          <button id="btn-load-demo" class="btn btn-secondary" type="button">
+            🧪 載入示範資料（S01～S05）
+          </button>
+          <button id="btn-clear" class="btn btn-secondary" type="button">
+            🧹 清空重填
+          </button>
+        </div>
+      </div>
+
+      <div class="input-layout">
+        <!-- 上傳 CSV 區 -->
+        <div id="box-sample-upload" class="upload-box" tabindex="0" role="button" aria-label="點擊或拖曳樣品檢測 CSV 檔至此">
+          <input type="file" id="input-sample-file" class="file-input-hidden" accept=".csv,text/csv">
+          <div class="upload-box-icon">📂</div>
+          <div class="upload-box-title">點擊或拖曳「樣品檢測 CSV 檔」至此</div>
+          <div class="upload-box-hint">支援標準欄位：Sample, Congener, Conc (pg/g), DL (pg/g), 13C Recovery (%)</div>
+          <div id="sample-file-tag" class="loaded-files-tags"></div>
+        </div>
+
+        <!-- 或直接貼上文字 -->
+        <div class="paste-box">
+          <label for="data-textarea" class="paste-label">
+            或直接貼上 CSV / Excel 複製的表格內容（含標題列）：
+          </label>
+          <textarea
+            id="data-textarea"
+            class="data-textarea"
+            rows="8"
+            spellcheck="false"
+            placeholder="Sample,Congener,Conc (pg/g),DL (pg/g),13C Recovery (%)&#10;S01,&quot;2,3,7,8-TeCDD&quot;,ND,0.16,88.5&#10;S01,&quot;1,2,3,7,8-PeCDD&quot;,ND,0.071,76.5&#10;..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="action-toolbar">
+        <button id="btn-calculate" class="btn btn-primary" type="button">⚡ 開始計算 TEQ</button>
+      </div>
+    </section>
+
+    <!-- 3. 計算結果區塊 -->
+    <div id="results-section" class="results-section" hidden>
+      <!-- 品管與計算摘要 -->
+      <section class="panel summary-banner-panel">
+        <div class="summary-stats-row">
+          <div class="stat-pill">
+            <span class="stat-label">樣品總數</span>
+            <strong id="stat-samples" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">同源物紀錄筆數</span>
+            <strong id="stat-rows" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">未檢出（ND）筆數</span>
+            <strong id="stat-nd" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill" id="stat-qc-pill">
+            <span class="stat-label">13C 回收率異常</span>
+            <strong id="stat-qc-fail" class="stat-value">0</strong>
+          </div>
+        </div>
+        <div id="qc-summary-note" class="qc-summary-note"></div>
+      </section>
+
+      <!-- 視覺化長條圖 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>📊</span>
+            <span>各樣品總 TEQ 比較圖表 (pg WHO-TEQ/g)</span>
+          </h2>
+          <span id="chart-mode-label" class="chart-mode-label"></span>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="teq-chart" width="920" height="360"></canvas>
+        </div>
+        <p class="chart-footnote">標記「⚠」代表該樣品內含 13C 回收率超出合格範圍之同源物（仍照常納入總 TEQ 計算）。</p>
+      </section>
+
+      <!-- 樣品總 TEQ 摘要表 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>🧪</span>
+            <span>樣品總 TEQ 摘要表</span>
+          </h2>
+          <button id="btn-export-summary" class="btn btn-success btn-sm" type="button">
+            📥 匯出樣品總 TEQ 摘要 CSV
+          </button>
+        </div>
+        <p class="panel-subhint">點擊任一樣品列，可直接在下方明細表篩選檢視該樣品的 17 種同源物組成。</p>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead id="summary-table-head"></thead>
+            <tbody id="summary-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 17 種同源物貢獻明細表 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>📑</span>
+            <span>17 種同源物貢獻明細表</span>
+          </h2>
+          <div class="detail-controls">
+            <label for="sample-filter-select" class="filter-label">檢視樣品：</label>
+            <select id="sample-filter-select" class="form-control form-control-sm">
+              <option value="ALL">全部樣品</option>
+            </select>
+            <select id="detail-nd-mode" class="form-control form-control-sm" hidden aria-label="明細表 ND 檢視模式">
+              <option value="mb">明細顯示：1/2 DL (MB)</option>
+              <option value="lb">明細顯示：0 (LB)</option>
+              <option value="ub">明細顯示：1 DL (UB)</option>
+            </select>
+            <button id="btn-export-details" class="btn btn-secondary btn-sm" type="button">
+              📥 匯出同源物明細 CSV
+            </button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>樣品編號</th>
+                <th>同源物</th>
+                <th>實測濃度 (pg/g)</th>
+                <th>DL (pg/g)</th>
+                <th>代入濃度 (pg/g)</th>
+                <th>TEF</th>
+                <th>單項 TEQ (pg WHO-TEQ/g)</th>
+                <th>貢獻比例 (%)</th>
+                <th>13C 回收率 (%)</th>
+                <th>品管狀態</th>
+              </tr>
+            </thead>
+            <tbody id="detail-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="app-footer">
+      <p>我的實驗室工具箱 · 純前端運算 · 數據隨關即清</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
